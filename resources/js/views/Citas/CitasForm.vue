@@ -32,11 +32,15 @@
           <!-- Puesto de Trabajo -->
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">Puesto de Trabajo *</label>
-            <select v-model="form.puesto_trabajo_id" class="input-field" required>
-              <option value="">Seleccione un puesto</option>
-              <option v-for="puesto in puestos" :key="puesto.id" :value="puesto.id">
-                {{ puesto.numero_puesto }} - {{ puesto.area_especialidad }}
-              </option>
+            <select v-model="form.puesto_trabajo_id">
+                <option disabled value="">Seleccione un puesto</option>
+                <option
+                    v-for="puesto in puestos"
+                    :key="puesto.id"
+                    :value="puesto.id"
+                >
+                    {{ puesto.numero_puesto }} - {{ puesto.area_especialidad }}
+                </option>
             </select>
           </div>
 
@@ -107,6 +111,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import citasService from '../../services/citasService';
 import { useToastStore } from '../../stores/toast';
+import puestosService from '../../services/Puestosservice';
 
 const router = useRouter();
 const toast = useToastStore();
@@ -124,6 +129,11 @@ const form = ref({
   duracion_minutos: 60,
   observaciones: '',
 });
+
+const loadPuestos = async () => {
+  const response = await puestosService.getAll();
+  puestos.value = response.data.data ?? response.data;
+};
 
 const minDate = computed(() => {
   return new Date().toISOString().split('T')[0];
@@ -148,6 +158,6 @@ const submitForm = async () => {
 };
 
 onMounted(() => {
-  // Cargar puestos de trabajo
+  loadPuestos();
 });
 </script>

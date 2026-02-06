@@ -79,7 +79,7 @@
     <!-- Tabla de Citas -->
     <div v-else class="bg-white rounded-lg shadow overflow-hidden">
       <!-- Tabla con datos -->
-      <div v-if="citasList.length > 0" class="overflow-x-auto">
+      <div v-if="!(citas?.data?.length)" class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
           <thead class="bg-gray-50">
             <tr>
@@ -104,7 +104,7 @@
             </tr>
           </thead>
           <tbody class="bg-white divide-y divide-gray-200">
-            <tr v-for="cita in citasList" :key="cita.id" class="hover:bg-gray-50 transition-colors">
+            <tr v-for="cita in citas?.data ?? []" :key="cita.id" class="hover:bg-gray-50 transition-colors">
               <td class="px-6 py-4 whitespace-nowrap">
                 <div class="text-sm font-medium text-gray-900">
                   {{ formatDate(cita.fecha) }}
@@ -227,6 +227,12 @@ import { useToastStore } from '../../stores/toast';
 
 const router = useRouter();
 const toast = useToastStore();
+const citas = ref({
+  data: [],
+  current_page: 1,
+  last_page: 1,
+  total: 0
+});
 
 const citasData = ref([]);
 const loading = ref(false);
@@ -248,28 +254,16 @@ const citasList = computed(() => {
 const loadCitas = async () => {
   loading.value = true;
   try {
-    const params = {};
-    if (filters.value.estado) params.estado = filters.value.estado;
-    if (filters.value.fecha) params.fecha = filters.value.fecha;
+    const response = await citasService.getAll();
 
-    const response = await citasService.getAll(params);
-
-    // Manejar diferentes estructuras de respuesta
-    if (response.data.success && response.data.data) {
-      citasData.value = Array.isArray(response.data.data) ? response.data.data : [];
-    } else if (Array.isArray(response.data)) {
-      citasData.value = response.data;
-    } else {
-      citasData.value = [];
-    }
+    citas.value = response.data.data; // 👈 SOLO el objeto paginado
   } catch (error) {
-    toast.error('Error', 'No se pudieron cargar las citas');
     console.error(error);
-    citasData.value = [];
   } finally {
     loading.value = false;
   }
 };
+
 
 const confirmarCita = async (id) => {
   try {
